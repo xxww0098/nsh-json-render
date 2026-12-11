@@ -10,7 +10,7 @@ import type {
   ComputedFunction,
   DirectiveDefinition,
   DirectiveRegistry,
-} from "@json-render/core";
+} from "../vendor/json-render.js";
 import {
   resolveElementProps,
   resolveBindings,
@@ -21,7 +21,7 @@ import {
   getByPath,
   createDirectiveRegistry,
   type PropResolutionContext,
-} from "@json-render/core";
+} from "../vendor/json-render.js";
 import type {
   Components,
   Actions,

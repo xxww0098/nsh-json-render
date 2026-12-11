@@ -1,4 +1,4 @@
-import { defineSchema } from "@json-render/core";
+import { defineSchema } from "../vendor/json-render.js";
 
 /**
  * Spec schema for `@json-render/nsh`.

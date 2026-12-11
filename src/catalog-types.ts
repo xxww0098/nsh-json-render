@@ -6,7 +6,7 @@ import type {
   InferComponentProps,
   InferActionParams,
   StateModel,
-} from "@json-render/core";
+} from "../vendor/json-render.js";
 
 export type { StateModel };
 

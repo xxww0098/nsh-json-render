@@ -1,0 +1,19 @@
+{
+  "name": "nsh-json-render-demo",
+  "id": "dev.nsh.jsonrender.demo",
+  "version": "0.1.0",
+  "build": 1,
+  "entry": "App.tsx",
+  "nsh": ">=0.9.0",
+  "capabilities": {
+    "network": {
+      "hosts": ["example.test"]
+    },
+    "openUrl": {
+      "schemes": ["https"]
+    }
+  },
+  "dependencies": {
+    "nsh-json-render": { "path": "../.." }
+  }
+}

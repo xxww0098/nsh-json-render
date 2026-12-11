@@ -3,7 +3,7 @@ import {
   evaluateVisibility,
   type VisibilityCondition,
   type VisibilityContext as CoreVisibilityContext,
-} from "@json-render/core";
+} from "../../vendor/json-render.js";
 import { useStateStore } from "./state";
 
 export interface VisibilityContextValue {

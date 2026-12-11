@@ -2,10 +2,10 @@ import { cleanup, context, effect, signal, untracked, type JSX } from "nsh";
 import {
   getByPath,
   createStateStore,
+  flattenToPointers,
   type StateModel,
   type StateStore,
-} from "@json-render/core";
-import { flattenToPointers } from "@json-render/core/store-utils";
+} from "../../vendor/json-render.js";
 
 export interface StateContextValue {
   /** Current state model. Reading it in JSX or `computed` subscribes to changes. */

@@ -43,6 +43,7 @@
   },
   "files": [
     "src",
+    "vendor",
     "!src/**/*.test.ts",
     "!src/.nsh/**",
     "README.md",

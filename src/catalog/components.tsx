@@ -37,7 +37,7 @@ import {
   Tabs,
   Tooltip,
 } from "nsh/base";
-import type { ValidationConfig } from "@json-render/core";
+import type { ValidationConfig } from "../../vendor/json-render.js";
 import type { ComponentRenderProps, ComponentRegistry } from "../renderer";
 import { useStateValue } from "../contexts/state";
 import { useFieldValidation } from "../contexts/validation";

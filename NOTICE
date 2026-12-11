@@ -8,3 +8,9 @@ which is licensed under the Apache License, Version 2.0.
 The original work is Copyright 2025 Vercel, Inc. See LICENSE for the
 Apache License, Version 2.0 terms. This community package keeps that
 license and is distributed under the same terms.
+
+`vendor/json-render.js` bundles `@json-render/core` 0.24.0
+(Copyright 2025 Vercel, Inc., Apache-2.0, see `vendor/json-render/LICENSE`)
+and `zod` (Copyright (c) 2025 Colin McDonnell, MIT, see `vendor/zod/LICENSE`).
+The TypeScript declarations under `vendor/types` and `vendor/zod` are from
+those same packages.

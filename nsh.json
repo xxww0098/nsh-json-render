@@ -1,16 +1,10 @@
 {
   "name": "nsh-json-render",
-  "id": "dev.nsh.jsonrender",
-  "version": "0.24.0",
-  "build": 1,
-  "entry": "App.tsx",
+  "version": "0.1.0",
   "nsh": ">=0.9.0",
-  "capabilities": {
-    "network": {
-      "hosts": ["example.test"]
-    },
-    "openUrl": {
-      "schemes": ["https"]
-    }
+  "exports": {
+    "nsh-json-render": "src/index.ts",
+    "nsh-json-render/catalog": "src/catalog/index.ts",
+    "nsh-json-render/schema": "src/schema.ts"
   }
 }

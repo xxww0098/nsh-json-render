@@ -44,8 +44,8 @@ export {
 
 export { schema, type NshSchema, type NshSpec } from "./schema";
 
-export type { Spec, StateStore } from "@json-render/core";
-export { createStateStore } from "@json-render/core";
+export type { Spec, StateStore } from "../vendor/json-render.js";
+export { createStateStore, defineCatalog, z } from "../vendor/json-render.js";
 
 export type {
   EventHandle,
