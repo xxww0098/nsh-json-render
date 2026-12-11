@@ -1,5 +1,6 @@
 import { computed, context, effect, cleanup, type JSX } from "nsh";
 import { ErrorBoundary } from "nsh";
+import { Dialog } from "nsh/base";
 import type {
   UIElement,
   Spec,
@@ -505,16 +506,22 @@ export interface JSONUIProviderProps {
 
 function ConfirmationDialogManager() {
   const actions = useActions();
+  const pending = () => actions.pendingConfirmation?.action.confirm;
   return (
-    <If when={actions.pendingConfirmation?.action.confirm}>
-      {(config) => (
-        <ConfirmDialog
-          confirm={config()}
-          onConfirm={() => actions.confirm()}
-          onCancel={() => actions.cancel()}
-        />
-      )}
-    </If>
+    <Dialog
+      open={pending() != null}
+      accessibilityLabel={pending()?.title ?? "Confirm"}
+    >
+      <If when={pending()}>
+        {(config) => (
+          <ConfirmDialog
+            confirm={config()}
+            onConfirm={() => actions.confirm()}
+            onCancel={() => actions.cancel()}
+          />
+        )}
+      </If>
+    </Dialog>
   );
 }
 

@@ -12,11 +12,11 @@ This package is derived from [vercel-labs/json-render](https://github.com/vercel
 
 Install Native Shell, then the package.
 
-Today, before the package is on npm, install this branch. The branch root is the package, and `@json-render/core@0.24.0` and `zod` come from npm:
+Today, before the package is on npm, install it from GitHub. `@json-render/core@0.24.0` and `zod` come from npm:
 
 ```bash
 curl -fsSL https://nsh.dev/install.sh | sh
-pnpm add "github:xxww0098/json-render#standalone/nsh-json-render"
+pnpm add "github:xxww0098/nsh-json-render"
 ```
 
 After publication, the same app uses:

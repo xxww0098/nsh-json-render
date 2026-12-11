@@ -10,7 +10,7 @@ description: Render json-render specs in a Native Shell app with nsh-json-render
 Install Native Shell, then:
 
 ```bash
-pnpm add "github:xxww0098/json-render#standalone/nsh-json-render"
+pnpm add "github:xxww0098/nsh-json-render"
 ```
 
 After the package is published, that becomes `pnpm add nsh-json-render`. It depends on `@json-render/core@0.24.0` and `zod`.

@@ -8,6 +8,9 @@
   "capabilities": {
     "network": {
       "hosts": ["example.test"]
+    },
+    "openUrl": {
+      "schemes": ["https"]
     }
   }
 }

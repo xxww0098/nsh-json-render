@@ -1,4 +1,4 @@
-import { Text, View, mount } from "nsh";
+import { Scroll, Text, View, mount } from "nsh";
 import { Input } from "nsh/base";
 import { defineCatalog, createStateStore, type Spec } from "@json-render/core";
 import { z } from "zod";
@@ -414,7 +414,8 @@ function App() {
   let cursor = 0;
 
   return (
-    <View style={{ flex: 1, gap: 8, padding: 12 }}>
+    <Scroll style={{ flex: 1 }}>
+      <View style={{ gap: 8, padding: 12 }}>
       <JSONUIProvider
         registry={registry}
         store={store}
@@ -466,7 +467,8 @@ function App() {
           loading={generated.isStreaming}
         />
       </JSONUIProvider>
-    </View>
+      </View>
+    </Scroll>
   );
 }
 

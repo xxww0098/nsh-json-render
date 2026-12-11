@@ -1,0 +1,610 @@
+import { View, mount } from "nsh";
+import { JSONUIProvider, Renderer, type Spec } from "./src/index";
+import { nshRegistry } from "./src/catalog";
+
+const press = (statePath: string, value: string) => ({
+  press: { action: "setState", params: { statePath, value } },
+});
+
+const spec: Spec = {
+  root: "page",
+  elements: {
+    page: {
+      type: "ScrollContainer",
+      props: {},
+      children: [
+        "safe",
+        "contained",
+        "row",
+        "hstack",
+        "vstack",
+        "spaced",
+        "divided",
+        "seps",
+        "tap",
+        "hold",
+        "tapped",
+        "held",
+        "h1",
+        "h4",
+        "paragraph",
+        "bold",
+        "plainLabel",
+        "lead",
+        "caption",
+        "muted",
+        "code",
+        "photo",
+        "face",
+        "initials",
+        "picked",
+        "plainChip",
+        "chipEcho",
+        "go",
+        "went",
+        "dead",
+        "busy",
+        "link",
+        "linked",
+        "name",
+        "nameEcho",
+        "email",
+        "note",
+        "search",
+        "queryEcho",
+        "choice",
+        "choiceEcho",
+        "shade",
+        "shadeEcho",
+        "agreed",
+        "openBox",
+        "lockedBox",
+        "agreedEcho",
+        "on",
+        "off",
+        "lockedSwitch",
+        "alertsEcho",
+        "volume",
+        "meter",
+        "bar",
+        "item",
+        "rowEcho",
+        "tabs",
+        "tabEcho",
+        "folds",
+        "shut",
+        "openSection",
+        "dialog",
+        "openDialog",
+        "modal",
+        "openModal",
+        "hint",
+        "pop",
+        "bone",
+        "slot",
+        "menu",
+        "menuEcho",
+        "pages",
+        "pageEcho",
+        "tail",
+      ],
+    },
+    safe: {
+      type: "SafeArea",
+      props: {},
+      children: ["safeMark"],
+    },
+    safeMark: { type: "Text", props: { text: "Safe mark" }, children: [] },
+    contained: {
+      type: "Container",
+      props: { padding: 4 },
+      children: ["containedMark"],
+    },
+    containedMark: { type: "Text", props: { text: "Contained" }, children: [] },
+    row: {
+      type: "Row",
+      props: { gap: 0 },
+      children: ["rowLeft", "rowRight"],
+    },
+    rowLeft: { type: "Text", props: { text: "row-left" }, children: [] },
+    rowRight: { type: "Text", props: { text: "row-right" }, children: [] },
+    hstack: {
+      type: "Stack",
+      props: { direction: "horizontal", gap: "none" },
+      children: ["hA", "hB"],
+    },
+    hA: { type: "Text", props: { text: "h-a" }, children: [] },
+    hB: { type: "Text", props: { text: "h-b" }, children: [] },
+    vstack: {
+      type: "Stack",
+      props: { direction: "vertical", gap: "sm" },
+      children: ["vA", "vB"],
+    },
+    vA: { type: "Text", props: { text: "v-a" }, children: [] },
+    vB: { type: "Text", props: { text: "v-b" }, children: [] },
+    spaced: {
+      type: "Column",
+      props: { gap: 0 },
+      children: ["spaceA", "spacer", "spaceB"],
+    },
+    spaceA: { type: "Text", props: { text: "space-a" }, children: [] },
+    spacer: { type: "Spacer", props: { size: 40 }, children: [] },
+    spaceB: { type: "Text", props: { text: "space-b" }, children: [] },
+    divided: {
+      type: "Column",
+      props: { gap: 0 },
+      children: ["divA", "divider", "divB"],
+    },
+    divA: { type: "Text", props: { text: "div-a" }, children: [] },
+    divider: {
+      type: "Divider",
+      props: { direction: "horizontal", thickness: 32 },
+      children: [],
+    },
+    divB: { type: "Text", props: { text: "div-b" }, children: [] },
+    seps: {
+      type: "Column",
+      props: { gap: 0 },
+      children: ["sepA", "sep", "sepB", "sepC"],
+    },
+    sepA: { type: "Text", props: { text: "sep-a" }, children: [] },
+    sep: {
+      type: "Separator",
+      props: { orientation: "horizontal" },
+      children: [],
+    },
+    sepB: { type: "Text", props: { text: "sep-b" }, children: [] },
+    sepC: { type: "Text", props: { text: "sep-c" }, children: [] },
+    tap: {
+      type: "Pressable",
+      props: {},
+      children: ["tapLabel"],
+      on: press("/tapped", "yes"),
+    },
+    tapLabel: { type: "Text", props: { text: "Tap target" }, children: [] },
+    hold: {
+      type: "Pressable",
+      props: {},
+      children: ["holdLabel"],
+      on: {
+        longPress: {
+          action: "setState",
+          params: { statePath: "/held", value: "yes" },
+        },
+      },
+    },
+    holdLabel: { type: "Text", props: { text: "Hold target" }, children: [] },
+    tapped: {
+      type: "Text",
+      props: { text: { $template: "tapped:${/tapped}" } },
+      children: [],
+    },
+    held: {
+      type: "Text",
+      props: { text: { $template: "held:${/held}" } },
+      children: [],
+    },
+    h1: {
+      type: "Heading",
+      props: { text: "Heading one", level: "h1" },
+      children: [],
+    },
+    h4: {
+      type: "Heading",
+      props: { text: "Heading four", level: "h4" },
+      children: [],
+    },
+    paragraph: {
+      type: "Paragraph",
+      props: { text: "Paragraph body", fontSize: 16 },
+      children: [],
+    },
+    bold: {
+      type: "Label",
+      props: { text: "Label bold", bold: true, size: "sm" },
+      children: [],
+    },
+    plainLabel: {
+      type: "Label",
+      props: { text: "Label plain", bold: false, size: "xs" },
+      children: [],
+    },
+    lead: {
+      type: "Text",
+      props: { text: "Lead line", variant: "lead" },
+      children: [],
+    },
+    caption: {
+      type: "Text",
+      props: { text: "Caption line", variant: "caption" },
+      children: [],
+    },
+    muted: {
+      type: "Text",
+      props: { text: "Muted line", variant: "muted" },
+      children: [],
+    },
+    code: {
+      type: "Text",
+      props: { text: "Code line", variant: "code" },
+      children: [],
+    },
+    photo: {
+      type: "Image",
+      props: {
+        src: "https://example.test/hero.png",
+        alt: "Hero photo",
+        width: 80,
+        height: 40,
+      },
+      children: [],
+    },
+    face: {
+      type: "Avatar",
+      props: { name: "Grace Hopper", size: "md" },
+      children: [],
+    },
+    initials: {
+      type: "Avatar",
+      props: { initials: "AL", size: "sm" },
+      children: [],
+    },
+    picked: {
+      type: "Chip",
+      props: { label: "Picked chip", selected: true },
+      children: [],
+      on: press("/chip", "picked"),
+    },
+    plainChip: {
+      type: "Chip",
+      props: { label: "Plain chip", selected: false },
+      children: [],
+    },
+    chipEcho: {
+      type: "Text",
+      props: { text: { $template: "chip:${/chip}" } },
+      children: [],
+    },
+    go: {
+      type: "Button",
+      props: { label: "Go button", variant: "primary" },
+      children: [],
+      on: press("/went", "yes"),
+    },
+    went: {
+      type: "Text",
+      props: { text: { $template: "went:${/went}" } },
+      children: [],
+    },
+    dead: {
+      type: "Button",
+      props: { label: "Dead button", disabled: true },
+      children: [],
+    },
+    busy: {
+      type: "Button",
+      props: { label: "Busy button", loading: true },
+      children: [],
+    },
+    link: {
+      type: "Link",
+      props: { label: "Docs link", href: "https://example.test/docs" },
+      children: [],
+      on: press("/linked", "yes"),
+    },
+    linked: {
+      type: "Text",
+      props: { text: { $template: "linked:${/linked}" } },
+      children: [],
+    },
+    name: {
+      type: "TextInput",
+      props: {
+        label: "Name field",
+        placeholder: "Your name",
+        value: { $bindState: "/name" },
+      },
+      children: [],
+    },
+    nameEcho: {
+      type: "Text",
+      props: { text: { $template: "name:${/name}" } },
+      children: [],
+    },
+    email: {
+      type: "Input",
+      props: {
+        label: "Email field",
+        name: "email",
+        type: "email",
+        placeholder: "Email required",
+        value: { $bindState: "/email" },
+        checks: [{ type: "required", message: "Email is required" }],
+        validateOn: "submit",
+      },
+      children: [],
+    },
+    note: {
+      type: "Textarea",
+      props: {
+        label: "Note field",
+        name: "note",
+        placeholder: "Write a note",
+        rows: 3,
+        value: { $bindState: "/note" },
+      },
+      children: [],
+    },
+    search: {
+      type: "SearchBar",
+      props: { placeholder: "Search docs", value: { $bindState: "/query" } },
+      children: [],
+    },
+    queryEcho: {
+      type: "Text",
+      props: { text: { $template: "query:${/query}" } },
+      children: [],
+    },
+    choice: {
+      type: "Select",
+      props: {
+        label: "Color",
+        name: "color",
+        options: ["Cobalt", "Crimson"],
+        placeholder: "Choose color",
+        value: { $bindState: "/choice" },
+      },
+      children: [],
+    },
+    choiceEcho: {
+      type: "Text",
+      props: { text: { $template: "choice:${/choice}" } },
+      children: [],
+    },
+    shade: {
+      type: "Radio",
+      props: {
+        label: "Shade",
+        name: "shade",
+        options: ["Shade red", "Shade blue"],
+        value: { $bindState: "/shade" },
+      },
+      children: [],
+    },
+    shadeEcho: {
+      type: "Text",
+      props: { text: { $template: "shade:${/shade}" } },
+      children: [],
+    },
+    agreed: {
+      type: "Checkbox",
+      props: {
+        label: "Checked box",
+        checked: { $bindState: "/agreed" },
+      },
+      children: [],
+    },
+    openBox: {
+      type: "Checkbox",
+      props: { label: "Open box", checked: false },
+      children: [],
+    },
+    lockedBox: {
+      type: "Checkbox",
+      props: { label: "Locked box", checked: true, disabled: true },
+      children: [],
+    },
+    agreedEcho: {
+      type: "Text",
+      props: { text: { $template: "agreed:${/agreed}" } },
+      children: [],
+    },
+    on: {
+      type: "Switch",
+      props: { label: "On switch", checked: { $bindState: "/alerts" } },
+      children: [],
+    },
+    off: {
+      type: "Switch",
+      props: { label: "Off switch", checked: false },
+      children: [],
+    },
+    lockedSwitch: {
+      type: "Switch",
+      props: { label: "Locked switch", checked: false, disabled: true },
+      children: [],
+    },
+    alertsEcho: {
+      type: "Text",
+      props: { text: { $template: "alerts:${/alerts}" } },
+      children: [],
+    },
+    volume: {
+      type: "Slider",
+      props: { label: "Volume", min: 0, max: 100, value: 40 },
+      children: [],
+    },
+    meter: {
+      type: "Progress",
+      props: { value: 40, max: 100, label: "Meter" },
+      children: [],
+    },
+    bar: {
+      type: "ProgressBar",
+      props: { progress: 0.25, height: 10 },
+      children: [],
+    },
+    item: {
+      type: "ListItem",
+      props: {
+        title: "Row title",
+        subtitle: "Row sub",
+        leading: "Lead",
+        trailing: "Trail",
+        showChevron: true,
+      },
+      children: [],
+      on: press("/rowed", "yes"),
+    },
+    rowEcho: {
+      type: "Text",
+      props: { text: { $template: "rowed:${/rowed}" } },
+      children: [],
+    },
+    tabs: {
+      type: "Tabs",
+      props: {
+        tabs: [
+          { label: "Tab one", value: "one" },
+          { label: "Tab two", value: "two" },
+        ],
+        value: { $bindState: "/tab" },
+      },
+      children: [],
+    },
+    tabEcho: {
+      type: "Text",
+      props: { text: { $template: "tab:${/tab}" } },
+      children: [],
+    },
+    folds: {
+      type: "Accordion",
+      props: {
+        items: [{ title: "Fold title", content: "Fold body" }],
+        type: "single",
+      },
+      children: [],
+    },
+    shut: {
+      type: "Collapsible",
+      props: { title: "Shut title", defaultOpen: false },
+      children: ["shutBody"],
+    },
+    shutBody: { type: "Text", props: { text: "Shut body" }, children: [] },
+    openSection: {
+      type: "Collapsible",
+      props: { title: "Open title", defaultOpen: true },
+      children: ["openBody"],
+    },
+    openBody: { type: "Text", props: { text: "Open body" }, children: [] },
+    dialog: {
+      type: "Dialog",
+      props: {
+        title: "Dialog title",
+        description: "Dialog body",
+        openPath: "/dialogOpen",
+      },
+      children: ["dialogChild"],
+    },
+    dialogChild: { type: "Text", props: { text: "Dialog child" }, children: [] },
+    openDialog: {
+      type: "Button",
+      props: { label: "Open dialog" },
+      children: [],
+      on: {
+        press: {
+          action: "setState",
+          params: { statePath: "/dialogOpen", value: true },
+        },
+      },
+    },
+    modal: {
+      type: "Modal",
+      props: { visible: { $bindState: "/modalOpen" }, title: "Modal title" },
+      children: ["modalBody"],
+    },
+    modalBody: { type: "Text", props: { text: "Modal body" }, children: [] },
+    openModal: {
+      type: "Button",
+      props: { label: "Open modal" },
+      children: [],
+      on: {
+        press: {
+          action: "setState",
+          params: { statePath: "/modalOpen", value: true },
+        },
+      },
+    },
+    hint: {
+      type: "Tooltip",
+      props: { text: "Hint target", content: "Hint content" },
+      children: [],
+    },
+    pop: {
+      type: "Popover",
+      props: { trigger: "Pop trigger", content: "Pop content" },
+      children: [],
+    },
+    bone: {
+      type: "Skeleton",
+      props: { width: "180px", height: "24px", rounded: true },
+      children: [],
+    },
+    slot: {
+      type: "Card",
+      props: { title: "Slot card" },
+      children: ["slotChild"],
+    },
+    slotChild: { type: "Text", props: { text: "Inside card" }, children: [] },
+    menu: {
+      type: "DropdownMenu",
+      props: {
+        label: "Menu trigger",
+        items: [{ label: "Menu rename", value: "rename" }],
+        value: { $bindState: "/menu" },
+      },
+      children: [],
+    },
+    menuEcho: {
+      type: "Text",
+      props: { text: { $template: "menu:${/menu}" } },
+      children: [],
+    },
+    pages: {
+      type: "Pagination",
+      props: { totalPages: 3, page: { $bindState: "/page" } },
+      children: [],
+    },
+    pageEcho: {
+      type: "Text",
+      props: { text: { $template: "page:${/page}" } },
+      children: [],
+    },
+    tail: { type: "Text", props: { text: "Scrolled tail" }, children: [] },
+  },
+};
+
+const initialState = {
+  name: "Ada",
+  email: "",
+  note: "A note",
+  query: "",
+  choice: "Cobalt",
+  shade: "Shade red",
+  agreed: true,
+  alerts: true,
+  volume: 40,
+  tab: "one",
+  page: 2,
+  menu: "",
+  dialogOpen: false,
+  modalOpen: false,
+  tapped: "",
+  held: "",
+  went: "",
+  linked: "",
+  chip: "",
+  rowed: "",
+};
+
+function App() {
+  return (
+    <View style={{ flex: 1 }}>
+      <JSONUIProvider registry={nshRegistry} initialState={initialState}>
+        <Renderer spec={spec} registry={nshRegistry} />
+      </JSONUIProvider>
+    </View>
+  );
+}
+
+mount(App);

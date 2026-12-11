@@ -37,8 +37,10 @@ import {
   Tabs,
   Tooltip,
 } from "nsh/base";
+import type { ValidationConfig } from "@json-render/core";
 import type { ComponentRenderProps, ComponentRegistry } from "../renderer";
 import { useStateValue } from "../contexts/state";
+import { useFieldValidation } from "../contexts/validation";
 import { useBoundProp } from "../hooks";
 
 type Props = ComponentRenderProps;
@@ -183,6 +185,37 @@ function textLine(read: () => unknown, style?: Record<string, unknown>) {
   return <Text style={style}>{str(read())}</Text>;
 }
 
+function validationConfig(props: Props): ValidationConfig | undefined {
+  const raw = fields(props).checks;
+  if (!Array.isArray(raw) || raw.length === 0) return undefined;
+  const when = fields(props).validateOn;
+  return {
+    checks: raw as NonNullable<ValidationConfig["checks"]>,
+    ...(when === "change" || when === "blur" || when === "submit"
+      ? { validateOn: when }
+      : {}),
+  };
+}
+
+/** Register `checks` on the bound path and run them for the matching event. */
+function useCatalogField(props: Props, bindingKey: string) {
+  const path = props.bindings?.[bindingKey] ?? "";
+  const config = validationConfig(props);
+  const field = useFieldValidation(path, config);
+  const run = (event: "change" | "blur" | "submit") => {
+    if (config && (config.validateOn ?? "submit") === event) field.validate();
+  };
+  return { field, run };
+}
+
+function FieldError(props: { field: { errors: string[] } }) {
+  return (
+    <If when={props.field.errors.length > 0}>
+      <Text style={{ color: "#cf222e" }}>{props.field.errors[0] ?? ""}</Text>
+    </If>
+  );
+}
+
 function BoundText(
   props: Props & { pathKey?: string; masked?: boolean; multiline?: boolean },
 ) {
@@ -191,7 +224,9 @@ function BoundText(
     undefined,
     () => props.bindings?.[key],
   );
+  const { field, run } = useCatalogField(props, key);
   const f = () => fields(props);
+  const multiline = () => props.multiline === true || f().multiline === true;
   return (
     <View style={{ gap: 4, flex: optNum(f().flex) }}>
       <If when={str(f().label)}>
@@ -205,7 +240,12 @@ function BoundText(
           f().secureTextEntry === true ||
           f().type === "password"
         }
-        multiline={props.multiline === true || f().multiline === true}
+        multiline={multiline()}
+        style={
+          multiline() && typeof f().rows === "number"
+            ? { minHeight: Math.max(1, num(f().rows, 1)) * 22 }
+            : undefined
+        }
         keyboardType={
           f().keyboardType === "email-address" || f().type === "email"
             ? "email-address"
@@ -219,9 +259,19 @@ function BoundText(
         }
         onChange={(event: { value: string }) => {
           setValue(event.value);
+          run("change");
         }}
-        onSubmit={() => props.emit("submit")}
+        onFocus={() => props.emit("focus")}
+        onBlur={() => {
+          props.emit("blur");
+          run("blur");
+        }}
+        onSubmit={() => {
+          run("submit");
+          props.emit("submit");
+        }}
       />
+      <FieldError field={field} />
     </View>
   );
 }
@@ -231,20 +281,27 @@ function BoundCheck(props: Props) {
     undefined,
     () => props.bindings?.checked,
   );
+  const { field, run } = useCatalogField(props, "checked");
   const f = () => fields(props);
   const checked = () => f().checked === true;
   return (
-    <Checkbox
-      checked={checked()}
-      disabled={f().disabled === true}
-      onChange={(event: { checked: boolean }) => {
-        setChecked(event.checked);
-        props.emit("change");
-      }}
-      indicator={<Text style={{ fontSize: 14 }}>{checked() ? "x" : ""}</Text>}
-    >
-      <Text>{str(f().label)}</Text>
-    </Checkbox>
+    <View style={{ gap: 4 }}>
+      <Checkbox
+        checked={checked()}
+        disabled={f().disabled === true}
+        onChange={(event: { checked: boolean }) => {
+          setChecked(event.checked);
+          run("change");
+          props.emit("change");
+        }}
+        indicator={
+          <Text style={{ fontSize: 14 }}>{checked() ? "x" : ""}</Text>
+        }
+      >
+        <Text>{str(f().label)}</Text>
+      </Checkbox>
+      <FieldError field={field} />
+    </View>
   );
 }
 
@@ -253,30 +310,35 @@ function BoundSwitch(props: Props) {
     undefined,
     () => props.bindings?.checked,
   );
+  const { field, run } = useCatalogField(props, "checked");
   const f = () => fields(props);
   return (
-    <Switch
-      checked={f().checked === true}
-      disabled={f().disabled === true}
-      trackStyle={{
-        width: 40,
-        height: 24,
-        borderRadius: 12,
-        backgroundColor: "#d0d7de",
-      }}
-      thumbStyle={{
-        width: 20,
-        height: 20,
-        borderRadius: 10,
-        backgroundColor: "#ffffff",
-      }}
-      onChange={(event: { checked: boolean }) => {
-        setChecked(event.checked);
-        props.emit("change");
-      }}
-    >
-      <Text>{str(f().label)}</Text>
-    </Switch>
+    <View style={{ gap: 4 }}>
+      <Switch
+        checked={f().checked === true}
+        disabled={f().disabled === true}
+        trackStyle={{
+          width: 40,
+          height: 24,
+          borderRadius: 12,
+          backgroundColor: "#d0d7de",
+        }}
+        thumbStyle={{
+          width: 20,
+          height: 20,
+          borderRadius: 10,
+          backgroundColor: "#ffffff",
+        }}
+        onChange={(event: { checked: boolean }) => {
+          setChecked(event.checked);
+          run("change");
+          props.emit("change");
+        }}
+      >
+        <Text>{str(f().label)}</Text>
+      </Switch>
+      <FieldError field={field} />
+    </View>
   );
 }
 
@@ -431,6 +493,8 @@ export const nshComponents: ComponentRegistry = {
           fields(props).variant === "caption"
             ? "#57606a"
             : "#1f2328",
+        fontFamily:
+          fields(props).variant === "code" ? "monospace" : undefined,
       }}
     >
       {str(fields(props).text)}
@@ -483,6 +547,8 @@ export const nshComponents: ComponentRegistry = {
   ),
   Chip: (props) => (
     <View
+      role="button"
+      accessibilityState={{ selected: fields(props).selected === true }}
       onPress={() => props.emit("press")}
       style={{
         alignSelf: "flex-start",
@@ -603,10 +669,13 @@ export const nshComponents: ComponentRegistry = {
       undefined,
       () => props.bindings?.value,
     );
+    const { field, run } = useCatalogField(props, "value");
     const options = () => {
       const value = fields(props).options;
       return Array.isArray(value) ? value.map((item) => str(item)) : [];
     };
+    const shown = () =>
+      str(fields(props).value) || str(fields(props).placeholder, "Choose");
     return (
       <View style={{ gap: 4 }}>
         <Text>{str(fields(props).label)}</Text>
@@ -614,11 +683,27 @@ export const nshComponents: ComponentRegistry = {
           items={options().map((option) => ({ value: option, title: option }))}
           value={str(fields(props).value) || null}
           placeholder={str(fields(props).placeholder, "Choose")}
+          accessibilityLabel={str(fields(props).label)}
+          trigger={
+            <View
+              style={{
+                paddingHorizontal: 8,
+                paddingVertical: 6,
+                borderWidth: 1,
+                borderColor: "#d0d7de",
+                borderRadius: 8,
+              }}
+            >
+              <Text>{shown()}</Text>
+            </View>
+          }
           onChange={(event: { value: string | null }) => {
             setValue(event.value ?? "");
+            run("change");
             props.emit("change");
           }}
         />
+        <FieldError field={field} />
       </View>
     );
   },
@@ -645,6 +730,7 @@ export const nshComponents: ComponentRegistry = {
       undefined,
       () => props.bindings?.value,
     );
+    const { field, run } = useCatalogField(props, "value");
     const options = () => {
       const value = fields(props).options;
       return Array.isArray(value) ? value.map((item) => str(item)) : [];
@@ -659,6 +745,7 @@ export const nshComponents: ComponentRegistry = {
                 checked={str(fields(props).value) === option()}
                 onChange={() => {
                   setValue(option());
+                  run("change");
                   props.emit("change");
                 }}
               >
@@ -667,6 +754,7 @@ export const nshComponents: ComponentRegistry = {
             )}
           </Each>
         </RadioGroup>
+        <FieldError field={field} />
       </View>
     );
   },
@@ -685,6 +773,27 @@ export const nshComponents: ComponentRegistry = {
           max={num(fields(props).max, 100)}
           step={num(fields(props).step, 1)}
           value={num(fields(props).value, 0)}
+          accessibilityLabel={str(fields(props).label, "Slider")}
+          trackStyle={{
+            height: 28,
+            justifyContent: "center",
+          }}
+          indicatorStyle={{
+            height: 8,
+            borderRadius: 4,
+            backgroundColor: "#eaeef2",
+          }}
+          rangeStyle={{
+            height: 8,
+            borderRadius: 4,
+            backgroundColor: str(fields(props).color, "#0969da"),
+          }}
+          thumbStyle={{
+            width: 16,
+            height: 16,
+            borderRadius: 8,
+            backgroundColor: str(fields(props).color, "#0969da"),
+          }}
           onChange={(event: { value: number | [number, number] }) => {
             const next = event.value;
             setValue(Array.isArray(next) ? (next[0] ?? 0) : next);
@@ -835,19 +944,24 @@ export const nshComponents: ComponentRegistry = {
       </Carousel>
     );
   },
-  ProgressBar: (props) => (
-    <Progress
-      value={Math.max(0, Math.min(100, num(fields(props).progress, 0) * 100))}
-      indicatorStyle={{
-        backgroundColor: str(fields(props).color, "#0969da"),
-        height: num(fields(props).height, 8),
-      }}
-      trackStyle={{
-        backgroundColor: str(fields(props).trackColor, "#eaeef2"),
-        height: num(fields(props).height, 8),
-      }}
-    />
-  ),
+  ProgressBar: (props) => {
+    const percent = () =>
+      Math.max(0, Math.min(100, num(fields(props).progress, 0) * 100));
+    return (
+      <Progress
+        value={percent()}
+        accessibilityLabel={`${Math.round(percent())}%`}
+        indicatorStyle={{
+          backgroundColor: str(fields(props).color, "#0969da"),
+          height: num(fields(props).height, 8),
+        }}
+        trackStyle={{
+          backgroundColor: str(fields(props).trackColor, "#eaeef2"),
+          height: num(fields(props).height, 8),
+        }}
+      />
+    );
+  },
   Progress: (props) => {
     const max = () => num(fields(props).max, 100);
     const value = () =>
@@ -862,7 +976,20 @@ export const nshComponents: ComponentRegistry = {
         <If when={str(fields(props).label)}>
           <Text>{str(fields(props).label)}</Text>
         </If>
-        <Progress value={value()} />
+        <Progress
+          value={value()}
+          accessibilityLabel={str(fields(props).label, "Progress")}
+          trackStyle={{
+            height: 8,
+            borderRadius: 4,
+            backgroundColor: "#eaeef2",
+          }}
+          indicatorStyle={{
+            height: 8,
+            borderRadius: 4,
+            backgroundColor: "#0969da",
+          }}
+        />
       </View>
     );
   },
