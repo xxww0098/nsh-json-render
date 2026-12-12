@@ -83,10 +83,6 @@ export function ActionProvider(props: ActionProviderProps) {
   const loadingActions = signal<Set<string>>(new Set());
   const pendingConfirmation = signal<PendingConfirmation | null>(null);
 
-  effect(() => {
-    handlers.set(props.handlers ?? {});
-  });
-
   const registerHandler = (name: string, handler: ActionHandler) => {
     handlers.set({ ...handlers(), [name]: handler });
   };
@@ -228,6 +224,24 @@ export function ActionProvider(props: ActionProviderProps) {
       });
     }
   };
+
+  effect(() => {
+    const incoming = props.handlers ?? {};
+    const showAlert = incoming.showAlert;
+    if (!showAlert) {
+      handlers.set(incoming);
+      return;
+    }
+    handlers.set({
+      ...incoming,
+      showAlert: async (params) => {
+        const chosen = await showAlert(params);
+        if (typeof chosen === "string" && chosen && chosen !== "showAlert") {
+          await execute({ action: chosen });
+        }
+      },
+    });
+  });
 
   const confirm = () => pendingConfirmation()?.resolve();
   const cancel = () => pendingConfirmation()?.reject();

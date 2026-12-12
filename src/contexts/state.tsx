@@ -186,19 +186,25 @@ export function useStateStore(): StateContextValue {
   return ctx;
 }
 
-/** Read a state path. Call the result in JSX or `computed`. */
-export function useStateValue<T>(path: string): () => T | undefined {
+/** Read a state path. Call the result in JSX or `computed`. Pass a function when the path can change. */
+export function useStateValue<T>(
+  path: string | (() => string),
+): () => T | undefined {
   const store = useStateStore();
-  return () => getByPath(store.state, path) as T | undefined;
+  return () => {
+    const key = typeof path === "function" ? path() : path;
+    return getByPath(store.state, key) as T | undefined;
+  };
 }
 
-/** Read and write one state path. Call the accessor in JSX. */
+/** Read and write one state path. Call the accessor in JSX. Pass a function when the path can change. */
 export function useStateBinding<T>(
-  path: string,
+  path: string | (() => string),
 ): [() => T | undefined, (value: T) => void] {
   const store = useStateStore();
+  const read = () => (typeof path === "function" ? path() : path);
   return [
-    () => getByPath(store.state, path) as T | undefined,
-    (value) => store.set(path, value),
+    () => getByPath(store.state, read()) as T | undefined,
+    (value) => store.set(read(), value),
   ];
 }

@@ -154,26 +154,20 @@ const avatarSize: Record<string, number> = { sm: 28, md: 40, lg: 56, xl: 72 };
 const headingSize: Record<string, number> = { h1: 28, h2: 22, h3: 18, h4: 16 };
 const labelSize: Record<string, number> = { xs: 11, sm: 13, md: 15 };
 
-function box(props: Props, extra: Record<string, unknown> = {}) {
-  const f = fields(props);
+function box(props: Props, extra?: () => Record<string, unknown>) {
+  const f = () => fields(props);
   return (
     <View
       style={{
-        padding: typeof f.padding === "number" ? f.padding : undefined,
-        paddingHorizontal:
-          typeof f.paddingHorizontal === "number"
-            ? f.paddingHorizontal
-            : undefined,
-        paddingVertical:
-          typeof f.paddingVertical === "number" ? f.paddingVertical : undefined,
-        margin: typeof f.margin === "number" ? f.margin : undefined,
-        backgroundColor:
-          typeof f.backgroundColor === "string" ? f.backgroundColor : undefined,
-        borderRadius:
-          typeof f.borderRadius === "number" ? f.borderRadius : undefined,
-        flex: typeof f.flex === "number" ? f.flex : undefined,
-        gap: typeof f.gap === "number" ? f.gap : undefined,
-        ...extra,
+        padding: optNum(f().padding),
+        paddingHorizontal: optNum(f().paddingHorizontal),
+        paddingVertical: optNum(f().paddingVertical),
+        margin: optNum(f().margin),
+        backgroundColor: optStr(f().backgroundColor),
+        borderRadius: optNum(f().borderRadius),
+        flex: optNum(f().flex),
+        gap: optNum(f().gap),
+        ...(extra ? extra() : {}),
       }}
     >
       {props.children}
@@ -181,8 +175,11 @@ function box(props: Props, extra: Record<string, unknown> = {}) {
   );
 }
 
-function textLine(read: () => unknown, style?: Record<string, unknown>) {
-  return <Text style={style}>{str(read())}</Text>;
+function textLine(
+  read: () => unknown,
+  style?: () => Record<string, unknown>,
+) {
+  return <Text style={style?.()}>{str(read())}</Text>;
 }
 
 function validationConfig(props: Props): ValidationConfig | undefined {
@@ -350,18 +347,18 @@ function BoundSwitch(props: Props) {
 export const nshComponents: ComponentRegistry = {
   Container: (props) => box(props),
   Row: (props) =>
-    box(props, {
+    box(props, () => ({
       flexDirection: "row",
       alignItems: fields(props).alignItems,
       justifyContent: fields(props).justifyContent,
       flexWrap: fields(props).flexWrap,
-    }),
+    })),
   Column: (props) =>
-    box(props, {
+    box(props, () => ({
       flexDirection: "column",
       alignItems: fields(props).alignItems,
       justifyContent: fields(props).justifyContent,
-    }),
+    })),
   Stack: (props) => {
     const f = () => fields(props);
     return (
@@ -456,7 +453,7 @@ export const nshComponents: ComponentRegistry = {
     />
   ),
   Heading: (props) =>
-    textLine(() => fields(props).text, {
+    textLine(() => fields(props).text, () => ({
       fontSize: headingSize[str(fields(props).level, "h2")] ?? 22,
       fontWeight: "700",
       color: optStr(fields(props).color),
@@ -464,26 +461,26 @@ export const nshComponents: ComponentRegistry = {
         fields(props).align === "left" ||
         fields(props).align === "center" ||
         fields(props).align === "right"
-          ? fields(props).align
+          ? (fields(props).align as "left" | "center" | "right")
           : undefined,
-    }),
+    })),
   Paragraph: (props) =>
-    textLine(() => fields(props).text, {
+    textLine(() => fields(props).text, () => ({
       fontSize: optNum(fields(props).fontSize) ?? 16,
       color: optStr(fields(props).color),
       textAlign:
         fields(props).align === "left" ||
         fields(props).align === "center" ||
         fields(props).align === "right"
-          ? fields(props).align
+          ? (fields(props).align as "left" | "center" | "right")
           : undefined,
-    }),
+    })),
   Label: (props) =>
-    textLine(() => fields(props).text, {
+    textLine(() => fields(props).text, () => ({
       fontSize: labelSize[str(fields(props).size, "sm")] ?? 13,
       fontWeight: fields(props).bold === true ? "700" : "400",
       color: optStr(fields(props).color) ?? "#57606a",
-    }),
+    })),
   Text: (props) => (
     <Text
       style={{
@@ -1136,8 +1133,7 @@ export const nshComponents: ComponentRegistry = {
     );
   },
   Dialog: (props) => {
-    const path = str(fields(props).openPath);
-    const open = useStateValue<boolean>(path);
+    const open = useStateValue<boolean>(() => str(fields(props).openPath));
     return (
       <Dialog
         open={open() === true}
@@ -1199,25 +1195,42 @@ export const nshActionHandlers = {
   },
   showAlert: async (params: Record<string, unknown>) => {
     const buttons = Array.isArray(params.buttons) ? params.buttons : [];
-    const actions =
+    const choices =
       buttons.length > 0
         ? buttons.map((button, index) => {
-            const item = button as { text?: unknown; style?: unknown };
+            const item = button as {
+              text?: unknown;
+              style?: unknown;
+              action?: unknown;
+            };
             const style =
               item.style === "cancel" || item.style === "destructive"
                 ? item.style
                 : "default";
+            const action =
+              typeof item.action === "string" && item.action
+                ? item.action
+                : undefined;
             return {
-              id: `action-${index}`,
+              id: action ?? `action-${index}`,
               label: str(item.text, "OK"),
               role: style as "default" | "cancel" | "destructive",
+              action,
             };
           })
-        : [{ id: "ok", label: "OK", role: "default" as const }];
-    await AlertDialog.show({
+        : [
+            {
+              id: "ok",
+              label: "OK",
+              role: "default" as const,
+              action: undefined,
+            },
+          ];
+    const result = await AlertDialog.show({
       title: str(params.title),
       description: params.message == null ? undefined : str(params.message),
-      actions,
+      actions: choices.map(({ id, label, role }) => ({ id, label, role })),
     });
+    return choices.find((choice) => choice.id === result.action)?.action;
   },
 };
