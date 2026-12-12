@@ -1,4 +1,4 @@
-import { context, effect, signal, type JSX } from "nsh";
+import { cleanup, context, effect, signal, untracked, type JSX } from "nsh";
 import {
   runValidation,
   type ValidationConfig,
@@ -21,6 +21,10 @@ export interface ValidationContextValue {
   clear: (path: string) => void;
   validateAll: () => boolean;
   registerField: (path: string, config: ValidationConfig) => void;
+  /** Register `path` for `owner`, replacing any previous owner of that path. */
+  claimField: (path: string, config: ValidationConfig, owner: object) => void;
+  /** Drop `path` when `owner` still holds it, including its stored result. */
+  releaseField: (path: string, owner: object) => void;
 }
 
 const ValidationContext = context<ValidationContextValue | null>(null);
@@ -88,12 +92,33 @@ export function ValidationProvider(props: ValidationProviderProps) {
   const fieldStates = signal<Record<string, FieldValidationState>>({});
   const fieldConfigs = signal<Record<string, ValidationConfig>>({});
   let fieldStatesRef: Record<string, FieldValidationState> = {};
+  const owners = new Map<string, object>();
 
   const registerField = (path: string, config: ValidationConfig) => {
-    const prev = fieldConfigs();
+    const prev = untracked(() => fieldConfigs());
     const existing = prev[path];
     if (existing && validationConfigEqual(existing, config)) return;
     fieldConfigs.set({ ...prev, [path]: config });
+  };
+
+  const claimField = (
+    path: string,
+    config: ValidationConfig,
+    owner: object,
+  ) => {
+    owners.set(path, owner);
+    registerField(path, config);
+  };
+
+  const releaseField = (path: string, owner: object) => {
+    if (owners.get(path) !== owner) return;
+    owners.delete(path);
+    const prev = untracked(() => fieldConfigs());
+    if (path in prev) {
+      const { [path]: _removed, ...rest } = prev;
+      fieldConfigs.set(rest);
+    }
+    clear(path);
   };
 
   const validate = (
@@ -165,6 +190,8 @@ export function ValidationProvider(props: ValidationProviderProps) {
     clear,
     validateAll,
     registerField,
+    claimField,
+    releaseField,
   };
 
   return (
@@ -188,11 +215,14 @@ export function useOptionalValidation(): ValidationContextValue | null {
 
 /**
  * Register a field and read its validation state.
- * `state` is current whenever it is read in JSX.
+ * Pass a function for `path` or `config` when either can change, such as
+ * `$bindItem` inside a repeat row that keeps its key. A string path is
+ * captured for the life of the component. `state` is current whenever it
+ * is read in JSX.
  */
 export function useFieldValidation(
-  path: string,
-  config?: ValidationConfig,
+  path: string | (() => string),
+  config?: ValidationConfig | (() => ValidationConfig | undefined),
 ): {
   state: FieldValidationState;
   validate: () => ValidationResult;
@@ -202,21 +232,59 @@ export function useFieldValidation(
   isValid: boolean;
 } {
   const validation = useValidation();
+  const owner = {};
+  const readPath = () => (typeof path === "function" ? path() : path);
+  const readConfig = () =>
+    typeof config === "function" ? config() : config;
+
+  let registered = "";
+  let armed = false;
+
+  const follow = () => {
+    const next = readPath();
+    const nextConfig = readConfig();
+    const previous = registered;
+    if (previous === next) {
+      if (next && nextConfig) validation.claimField(next, nextConfig, owner);
+      return;
+    }
+    const refresh = armed && previous !== "";
+    if (previous) validation.releaseField(previous, owner);
+    registered = next;
+    if (!next || !nextConfig) return;
+    validation.claimField(next, nextConfig, owner);
+    if (refresh) validation.validate(next, nextConfig);
+    else if (previous) validation.clear(next);
+  };
 
   effect(() => {
-    if (path && config) validation.registerField(path, config);
+    const states = validation.fieldStates;
+    const current = readPath();
+    if (registered && registered === current && states[current]?.validated) {
+      armed = true;
+    }
+    follow();
+  });
+
+  cleanup(() => {
+    if (registered) validation.releaseField(registered, owner);
+    registered = "";
   });
 
   const readState = (): FieldValidationState =>
-    validation.fieldStates[path] ?? EMPTY_FIELD;
+    validation.fieldStates[readPath()] ?? EMPTY_FIELD;
 
   return {
     get state() {
       return readState();
     },
-    validate: () => validation.validate(path, config ?? { checks: [] }),
-    touch: () => validation.touch(path),
-    clear: () => validation.clear(path),
+    validate: () => {
+      armed = true;
+      follow();
+      return validation.validate(readPath(), readConfig() ?? { checks: [] });
+    },
+    touch: () => validation.touch(readPath()),
+    clear: () => validation.clear(readPath()),
     get errors() {
       return readState().result?.errors ?? [];
     },

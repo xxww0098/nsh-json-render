@@ -197,12 +197,17 @@ function validationConfig(props: Props): ValidationConfig | undefined {
   };
 }
 
-/** Register `checks` on the bound path and run them for the matching event. */
+/**
+ * Register `checks` on the bound path and run them for the matching event.
+ * The path is read again on each pass: a keyed repeat row keeps this
+ * component mounted while `$bindItem` moves to another index.
+ */
 function useCatalogField(props: Props, bindingKey: string) {
-  const path = props.bindings?.[bindingKey] ?? "";
-  const config = validationConfig(props);
-  const field = useFieldValidation(path, config);
+  const readPath = () => props.bindings?.[bindingKey] ?? "";
+  const readConfig = () => validationConfig(props);
+  const field = useFieldValidation(readPath, readConfig);
   const run = (event: "change" | "blur" | "submit") => {
+    const config = readConfig();
     if (config && (config.validateOn ?? "submit") === event) field.validate();
   };
   return { field, run };
