@@ -99,9 +99,8 @@ const { registry } = defineRegistry(catalog, {
     ),
     Field: (props) => {
       const shouldValidate = props.props.validate === true;
-      const path = props.bindings?.value ?? "";
       const field = shouldValidate
-        ? useFieldValidation(path, {
+        ? useFieldValidation(() => props.bindings?.value ?? "", {
             checks: [{ type: "required", message: "Name is required" }],
           })
         : undefined;

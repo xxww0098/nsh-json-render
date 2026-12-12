@@ -611,8 +611,19 @@ export const nshActionDefinitions = {
     params: z.object({
       title: z.string(),
       message: z.string().nullable(),
+      buttons: z
+        .array(
+          z.object({
+            text: z.string(),
+            style: z.enum(["default", "cancel", "destructive"]).nullable(),
+            action: z.string().nullable(),
+          }),
+        )
+        .nullable()
+        .optional(),
     }),
-    description: "Show the platform alert dialog.",
+    description:
+      "Show the platform alert. buttons are optional { text, style, action }. When a button is chosen, its action runs.",
   },
 };
 
