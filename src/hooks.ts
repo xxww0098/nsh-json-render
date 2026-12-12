@@ -1,6 +1,6 @@
 import { cleanup, signal } from "nsh";
-import type { Spec } from "@json-render/core";
-import { createSpecStreamCompiler } from "@json-render/core";
+import type { Spec } from "../vendor/json-render.js";
+import { createSpecStreamCompiler } from "../vendor/json-render.js";
 import { useStateStore } from "./contexts/state";
 
 /**

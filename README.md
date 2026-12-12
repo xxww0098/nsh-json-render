@@ -4,28 +4,30 @@ Native Shell renderer for [json-render](https://github.com/vercel-labs/json-rend
 
 `nsh-json-render/catalog` is a ready-made component set. An nsh app can render a spec without writing those components. The definitions follow the React Native standard catalog, and they include the shadcn components Native Shell can draw.
 
-The package publishes TypeScript source. `nsh` compiles it with the app. Tested with nsh 0.9.0.
+This repository is a TSX [nshm](https://nsh.dev/docs/nshm.md). `nsh` compiles its source in the app. `@json-render/core` and `zod` are bundled in `vendor/`, so an app does not install them. Tested with nsh 0.9.0.
 
 This package is derived from [vercel-labs/json-render](https://github.com/vercel-labs/json-render) and stays under the Apache License, Version 2.0. See `LICENSE` and `NOTICE`.
 
 ## Install
 
-Install Native Shell, then the package.
-
-Today, before the package is on npm, install this branch. The branch root is the package, and `@json-render/core@0.24.0` and `zod` come from npm:
+Install Native Shell, then the module. `nsh add` is the install that an nsh app uses. It needs no package manager.
 
 ```bash
 curl -fsSL https://nsh.dev/install.sh | sh
-pnpm add "github:xxww0098/json-render#standalone/nsh-json-render"
+nsh add github:xxww0098/nsh-json-render
 ```
 
-After publication, the same app uses:
+That writes `nsh-json-render` into `nsh.json` `"dependencies"`. Import `nsh-json-render`, `nsh-json-render/catalog`, and `nsh-json-render/schema`.
+
+A local checkout installs with `nsh add --path ../nsh-json-render`. A branch or commit installs with `nsh add github:xxww0098/nsh-json-render --rev <branch-or-commit>`.
+
+The same source can also be installed with pnpm. The app's bundler follows the package exports, and the bundled dependencies travel with the package:
 
 ```bash
-pnpm add nsh-json-render
+pnpm add "github:xxww0098/nsh-json-render"
 ```
 
-`zod` `^4.0.0` is a dependency and a peer dependency. `@json-render/core` is pinned to `0.24.0`.
+After publication, that becomes `pnpm add nsh-json-render`.
 
 ## Minimal app
 
@@ -104,11 +106,9 @@ Read props in JSX. Native Shell runs a component function once, so a destructure
 
 ```tsx
 import { Text } from "nsh";
-import { defineCatalog } from "@json-render/core";
-import { defineRegistry } from "nsh-json-render";
+import { defineCatalog, defineRegistry, z } from "nsh-json-render";
 import { schema } from "nsh-json-render/schema";
 import { nshComponentDefinitions, nshRegistry } from "nsh-json-render/catalog";
-import { z } from "zod";
 
 const { registry: extra } = defineRegistry(
   defineCatalog(schema, {
@@ -151,7 +151,7 @@ Checked on nsh 0.9.0, headless and with `nsh test --target web`, on Linux. macOS
 - Native Shell has no `Intl.PluralRules`, so `$pluralize` is not usable.
 - Release builds of Native Shell remove `eval`. This package does not call `eval`.
 - There is no server renderer and no DOM devtools picker.
-- `npm install nsh-json-render` does not work until the package is published.
+- `npm install nsh-json-render` does not work until the package is published. `nsh add github:xxww0098/nsh-json-render` is the install for an nsh app. Until this branch is the default branch, add it with `--rev` and the branch name.
 
 ## License
 

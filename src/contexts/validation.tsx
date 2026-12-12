@@ -4,7 +4,7 @@ import {
   type ValidationConfig,
   type ValidationFunction,
   type ValidationResult,
-} from "@json-render/core";
+} from "../../vendor/json-render.js";
 import { useStateStore } from "./state";
 
 export interface FieldValidationState {

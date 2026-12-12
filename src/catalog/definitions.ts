@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../../vendor/json-render.js";
 
 /**
  * Prop schemas for the ready-made Native Shell catalog.

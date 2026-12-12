@@ -17,9 +17,9 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/xxww0098/json-render.git"
+    "url": "git+https://github.com/xxww0098/nsh-json-render.git"
   },
-  "homepage": "https://github.com/xxww0098/json-render/tree/standalone/nsh-json-render",
+  "homepage": "https://github.com/xxww0098/nsh-json-render",
   "packageManager": "pnpm@10.33.4",
   "type": "module",
   "main": "./src/index.ts",
@@ -43,6 +43,7 @@
   },
   "files": [
     "src",
+    "vendor",
     "!src/**/*.test.ts",
     "!src/.nsh/**",
     "README.md",

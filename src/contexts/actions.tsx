@@ -10,7 +10,7 @@ import {
   type ActionHandler,
   type ActionConfirm,
   type ResolvedAction,
-} from "@json-render/core";
+} from "../../vendor/json-render.js";
 import { useStateStore } from "./state";
 import { useOptionalValidation } from "./validation";
 

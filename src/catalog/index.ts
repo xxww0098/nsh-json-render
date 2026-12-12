@@ -1,4 +1,4 @@
-import { defineCatalog } from "@json-render/core";
+import { defineCatalog } from "../../vendor/json-render.js";
 import { schema } from "../schema";
 import { nshActionDefinitions, nshComponentDefinitions } from "./definitions";
 

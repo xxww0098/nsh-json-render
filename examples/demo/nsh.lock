@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "nsh-json-render",
+      "version": "0.1.0",
+      "path": "../..",
+      "exports": {
+        "nsh-json-render": "src/index.ts",
+        "nsh-json-render/catalog": "src/catalog/index.ts",
+        "nsh-json-render/schema": "src/schema.ts"
+      }
+    }
+  ]
+}
